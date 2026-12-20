@@ -4,9 +4,9 @@
 
 No game files are modified. Remove one DLL and the game is back to normal.
 
-> [!NOTE]
-> ## AI disclosure
-> This mod's source code and documentation were written with AI assistance. Development was started with GPT-6 Astra, then handed over to Claude Opus 5.5, which reviewed, optimized, reorganized and extended it. The project's goals, direction and all in-game testing are by me.
+## AI disclosure
+
+This mod's source code and documentation were written with AI assistance. Development was started with GPT-6 Astra, then handed over to Claude Opus 5.5, which reviewed, optimized, reorganized and extended it. The project's goals, direction and all in-game testing are by the author.
 
 <!-- Screenshots: before/after comparison, wide aspect ratio, replaced texture -->
 

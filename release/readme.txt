@@ -1,4 +1,4 @@
-SayonaraUKHD 1.0
+SayonaraUKHD 1.0.1
 Graphics enhancement mod for Sayonara Umihara Kawase (PC, UmiByeWin.exe)
 =========================================================================
 

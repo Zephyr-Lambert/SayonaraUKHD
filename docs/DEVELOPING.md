@@ -85,8 +85,10 @@ The 1.0 release DLL was built with llvm-mingw 20250613 (Clang).
 - The camera shader hashes (`camera_shaders.h`, `ROPE_SHADER`) and the culling patch address/signature are specific to the current game build.
 - `cullingEntry` and `invokeCulling` are hand-written assembly for the game's internal calling convention, and `cullingDispatch` must stay `cdecl`.
 - Mod-owned resources are created and updated through `original()` functions, so the mod's own hooks never track, dump or replace them.
+- On native Windows D3D11, the runtime (`d3d11.dll`) rewrites several immediate-context vtable entries while the game runs (Draw, DrawIndexed and the copy/update functions every frame; others during startup). `original()` checks all hooked slots on every call and `repairHooks()` (in `core/hooks.h`) puts the hooks back. A replacement that comes from a module under the Windows folder becomes the hook's new original; one from any other program is skipped, so two hooks can never call each other in a loop. DXVK never rewrites its vtables, so this never triggers on Linux.
+- `features/scene_guard.h` is a second safety net: a draw into the enlarged scene buffer with an original-size viewport gets its viewport (and active scissor) enlarged at draw time.
 
-## Testing status (1.0)
+## Testing status (1.0.1)
 
 Automated, passing:
 - Unit tests: resolution, buffer selection, aspect/rope correction, culling planes, DDS formats/hash/scaling/fuzzing, and PNG decoding of colour/grey/palette/16-bit files with rejection of truncated, oversized and junk files.
@@ -94,3 +96,5 @@ Automated, passing:
 - `verify_dll.py`: x86 PE32 DLL that exports exactly `D3D11CreateDevice` and `D3D11CreateDeviceAndSwapChain` and imports only KERNEL32, USER32 and msvcrt.
 
 Confirmed in game (Linux/Proton): resolution, aspect ratio across the full slider range, rope, culling, FXAA, texture dumping, and DDS and PNG replacements.
+
+Confirmed in game (Windows 11, native D3D11, AMD Ryzen 5 7530U integrated graphics): resolution, aspect ratio, culling and FXAA with the 1.0.1 hook repair. Also re-checked on Linux desktop and Steam Deck.

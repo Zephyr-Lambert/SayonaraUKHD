@@ -21,6 +21,7 @@
 #include "debug/frame_capture.h"
 #include "features/fxaa_pass.h"
 #include "features/culling_hook.h"
+#include "features/scene_guard.h"
 #include "features/frame_hooks.h"
 
 /* ---- Hook installation ------------------------------------------------------------------ */

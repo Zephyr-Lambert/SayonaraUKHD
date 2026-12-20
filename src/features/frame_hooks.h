@@ -46,6 +46,7 @@ static void STDMETHODCALLTYPE hookedTargets(ID3D11DeviceContext *c, UINT n,
    then textures and camera are substituted for this one draw and restored afterwards. */
 static void STDMETHODCALLTYPE hookedDraw(ID3D11DeviceContext *c, UINT count, UINT start) {
     DrawFn f = (DrawFn)original(c, SLOT_CTX_DRAW);
+    sceneGuard(c);
     captureDraw(c, "Draw", count, start, 0);
     fxaaBeforeDraw(c);
     TextureBindings textures;
@@ -58,6 +59,7 @@ static void STDMETHODCALLTYPE hookedDraw(ID3D11DeviceContext *c, UINT count, UIN
 
 static void STDMETHODCALLTYPE hookedDrawIndexed(ID3D11DeviceContext *c, UINT count, UINT start, INT base) {
     DrawIndexedFn f = (DrawIndexedFn)original(c, SLOT_CTX_DRAW_INDEXED);
+    sceneGuard(c);
     captureDraw(c, "DrawIndexed", count, start, base);
     fxaaBeforeDraw(c);
     TextureBindings textures;
@@ -71,6 +73,7 @@ static void STDMETHODCALLTYPE hookedDrawIndexed(ID3D11DeviceContext *c, UINT cou
 static HRESULT STDMETHODCALLTYPE hookedPresent(IDXGISwapChain *s, UINT sync, UINT flags) {
     PresentFn f = (PresentFn)original(s, SLOT_SWAP_PRESENT);
     if (!(flags & DXGI_PRESENT_TEST)) {
+        repairHooks(); /* Windows may have overwritten some hooks since the last frame */
         installCulling();
         capturePresent();
         fxaaPresent();
@@ -79,6 +82,13 @@ static HRESULT STDMETHODCALLTYPE hookedPresent(IDXGISwapChain *s, UINT sync, UIN
     if (!(flags & DXGI_PRESENT_TEST)) {
         LONG n = InterlockedIncrement(&frames);
         if (n == 1 || n == 60 || n == 300 || n % 600 == 0) {
+            if (verboseLog) {
+                char bySlot[512];
+                hookRepairSummary(bySlot, sizeof(bySlot));
+                logline(FALSE,
+                        "SCENE viewportHookCalls=%ld scaled=%ld drawTimeFixes=%ld hookRepairs=%ld bySlot:%s",
+                        viewportHookCalls, viewportHookScaled, sceneGuardFixes, hookRepairs, bySlot);
+            }
             cullingStats();
             fxaaStats();
             textureStats();

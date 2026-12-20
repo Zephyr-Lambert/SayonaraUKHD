@@ -3,6 +3,8 @@
    width). These hooks enlarge exactly those buffers, viewports and scissor rectangles to the
    [Rendering] size; everything else keeps the game's original sizes. See resolution.h. */
 
+static volatile LONG viewportHookCalls, viewportHookScaled;
+
 static HRESULT STDMETHODCALLTYPE hookedTexture(ID3D11Device *d, const D3D11_TEXTURE2D_DESC *spec,
                                                const D3D11_SUBRESOURCE_DATA *init, ID3D11Texture2D **out) {
     TexFn f = (TexFn)original(d, SLOT_DEV_CREATE_TEXTURE2D);
@@ -36,6 +38,7 @@ static HRESULT STDMETHODCALLTYPE hookedTexture(ID3D11Device *d, const D3D11_TEXT
 
 static void STDMETHODCALLTYPE hookedViewport(ID3D11DeviceContext *c, UINT n, const D3D11_VIEWPORT *v) {
     VpFn f = (VpFn)original(c, SLOT_CTX_SET_VIEWPORTS);
+    InterlockedIncrement(&viewportHookCalls);
     D3D11_VIEWPORT adjusted[1];
     const D3D11_VIEWPORT *request = v;
     if (v && n == 1 && customResolution && v[0].TopLeftX == 0 && v[0].TopLeftY == 0 && v[0].Width == 896 &&
@@ -44,6 +47,7 @@ static void STDMETHODCALLTYPE hookedViewport(ID3D11DeviceContext *c, UINT n, con
         adjusted[0].Width = render.viewport;
         adjusted[0].Height = (float)render.height;
         request = adjusted;
+        InterlockedIncrement(&viewportHookScaled);
         static BOOL logged;
         if (!logged) {
             logged = TRUE;

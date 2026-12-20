@@ -2,6 +2,11 @@
 
 The mod was called **UmiGraphics** before 0.16.
 
+## 1.0.1
+- Fixed: on Windows (native Direct3D 11) the game could appear as a small picture in the top-left corner of the screen, with FXAA and the aspect-ratio fix silently inactive. Windows' Direct3D runtime keeps overwriting some of the functions the mod hooks; the mod now detects this and restores its hooks within a few calls. Linux / Proton (DXVK) was not affected and behaves as before.
+- Added a draw-time safety check that enlarges the scene viewport if it ever reaches a draw at the original size.
+- `UmiGraphics.log` now names the module that replaced a hook (`HOOK REPAIR` lines); `VerboseLog=1` adds per-slot repair counts.
+
 ## 1.0
 - First public release. Same features as 0.16, confirmed in game.
 - New `[Debug] Log` setting. `UmiGraphics.log` is now off by default; set `Log=1` to create it (useful for troubleshooting).

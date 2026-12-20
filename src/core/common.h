@@ -15,7 +15,7 @@
 #include "resolution.h"
 
 #define UMI_NAME "SayonaraUKHD"
-#define UMI_VERSION "1.0"
+#define UMI_VERSION "1.0.1"
 
 /* COM methods are hooked by patching shared vtable slots. These asserts pin the
    slot numbers used in attach() so a header mismatch fails at compile time. */
